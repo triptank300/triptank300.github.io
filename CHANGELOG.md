@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.0.1 (2026-12-29)
+
+- “Cofre” agora se chama “Diário de bordo”. A proteção é a mesma, e o que já estava gravado continua abrindo com a mesma frase.
+
 ## 1.0.0 (2026-12-29)
 
 - Modos Viagem e Cidade com bateria, tanque, mistura de etanol, potência, reserva, regeneração, tração, terreno, carga, reboque, clima e pneus.

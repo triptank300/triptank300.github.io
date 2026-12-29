@@ -6,7 +6,7 @@ Simulador de energia e combustível do GWM Tank 300 PHEV Flex 2027. App web inst
 
 Abra o endereço do app:
 
-- **iPhone (Safari):** Compartilhar → Adicionar à Tela de Início. Instale antes de criar o cofre.
+- **iPhone (Safari):** Compartilhar → Adicionar à Tela de Início. Instale antes de criar o diário de bordo.
 - **Android (Chrome):** menu ⋮ → Instalar app.
 - **Computador (Chrome ou Edge):** ícone de instalar na barra de endereço.
 
