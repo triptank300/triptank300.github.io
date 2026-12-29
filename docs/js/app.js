@@ -4,7 +4,7 @@
 if (CONFIG.app && top !== self) { document.body.replaceChildren('Abra o Autonomia Tank 300 direto no navegador.'); throw new Error('aberto dentro de outro site'); }
 var instala = null; // evento de instalação do navegador
 let ultUso = Date.now(), tToast = 0, luz = null, antiga = null;
-const MSG = { segredo: 'Não abriu. Confira as letras, os espaços e o teclado.', corrompido: 'Os dados não puderam ser lidos. Nada foi alterado. Restaure um backup.', formato: 'Isto não é um backup do Autonomia Tank 300.', existe: 'Já existe um cofre neste aparelho. Recarregue a página.', espaco: 'O aparelho não deixou gravar. Libere espaço ou saia da navegação privada.', sumiu: 'O cofre foi trocado ou apagado em outra janela. Recarregue a página.' };
+const MSG = { segredo: 'Não abriu. Confira as letras, os espaços e o teclado.', corrompido: 'Os dados não puderam ser lidos. Nada foi alterado. Restaure um backup.', formato: 'Isto não é um backup do Autonomia Tank 300.', existe: 'Já existe um diário de bordo neste aparelho. Recarregue a página.', espaco: 'O aparelho não deixou gravar. Libere espaço ou saia da navegação privada.', sumiu: 'O diário de bordo foi trocado ou apagado em outra janela. Recarregue a página.' };
 const msg = e => e?.msg || MSG[e?.code] || (console.error(e), 'Não deu certo. Tente de novo.');
 const muda = () => Cofre.marcar();
 const usaD = d => { D = d; S = D.S; };
@@ -33,15 +33,15 @@ const porta = html => { $('#trava').hidden = false; poe($('#trava'), h`<div clas
 const fechaPorta = () => { $('#trava').hidden = true; $('#trava').replaceChildren(); };
 const usuario = h`<input type="text" name="usuario" autocomplete="username" value="Autonomia Tank 300" class="so" tabindex="-1" aria-hidden="true" readonly>`;
 const erroP = h`<p class="warn" id="p-erro" role="alert" hidden></p>`, senha = (id, r, auto, foco) => h`<label class="campo" for="${id}">${r}<input type="password" id="${id}" autocomplete="${auto}" maxlength="200" required ${foco ? cru('data-foco') : ''}></label>`;
-function telaAbrir(t) { porta(h`<h2>Autonomia Tank 300</h2>${t ? h`<p>${t}</p>` : ''}<form data-sub="abrir">${usuario}${senha('p-frase', 'Frase secreta', 'current-password', 1)}${erroP}<button class="pri" id="p-ok">Abrir cofre</button></form><div class="bar"><button data-a="visita">Simular sem meus dados</button><button data-a="esqueci">Esqueci a frase</button></div>`); }
-function telaCriar() { porta(h`<h2>Criar cofre</h2><p>A frase secreta cifra suas leituras e rotas neste aparelho. Ela não é gravada nem enviada.</p><form data-sub="criar">${usuario}${senha('p-frase', 'Frase secreta', 'new-password', 1)}<p class="mut" id="p-forca">Quatro palavras sem relação entre si funcionam bem.</p>${senha('p-frase2', 'Repita a frase', 'new-password')}${erroP}<button class="pri" id="p-ok">Criar cofre</button></form><div class="bar"><button data-a="visita">Agora não</button><button data-a="restaurar">Tenho um backup</button></div>`); }
+function telaAbrir(t) { porta(h`<h2>Autonomia Tank 300</h2>${t ? h`<p>${t}</p>` : ''}<form data-sub="abrir">${usuario}${senha('p-frase', 'Frase secreta', 'current-password', 1)}${erroP}<button class="pri" id="p-ok">Abrir diário de bordo</button></form><div class="bar"><button data-a="visita">Simular sem meus dados</button><button data-a="esqueci">Esqueci a frase</button></div>`); }
+function telaCriar() { porta(h`<h2>Criar diário de bordo</h2><p>Ele guarda as leituras, as rotas e os ajustes do seu Tank. A frase secreta cifra tudo neste aparelho. Ela não é gravada nem enviada.</p><form data-sub="criar">${usuario}${senha('p-frase', 'Frase secreta', 'new-password', 1)}<p class="mut" id="p-forca">Quatro palavras sem relação entre si funcionam bem.</p>${senha('p-frase2', 'Repita a frase', 'new-password')}${erroP}<button class="pri" id="p-ok">Criar diário de bordo</button></form><div class="bar"><button data-a="visita">Agora não</button><button data-a="restaurar">Tenho um backup</button></div>`); }
 function telaCodigo(cod) { porta(h`<h2>Guarde o código de recuperação</h2><p>Se esquecer a frase, só este código abre seus dados. Ele não será mostrado de novo.</p><p class="codigo" id="p-cod" tabindex="0">${cod}</p><div class="bar"><button data-a="copiaCod">Copiar</button></div><p class="mut">Guarde fora deste aparelho, em papel ou no gerenciador de senhas.</p><label class="chk"><input type="checkbox" id="p-guardei" data-ch="guardei"> Guardei o código</label><button class="pri" id="p-segue" data-a="visita" disabled>Continuar</button>`); }
 async function ocupado(id, t, f, erro = '#p-erro') { const b = $(id), v = b.textContent; erroEm(erro, ''); b.disabled = true; b.textContent = t; await new Promise(r => setTimeout(r, 30)); try { await f(); } catch (e) { erroEm(erro, msg(e)); } finally { if (b.isConnected) { b.disabled = false; b.textContent = v; } } }
 const frases = () => { const f = $('#p-frase').value, k = forcaFrase(f); if (!k.ok) throw { msg: k.t }; if (f !== $('#p-frase2').value) throw { msg: 'As duas frases estão diferentes.' }; return f; };
 function entrar(r) { Cofre.assumir(r); usaD(limpaD(r.dados)); ultUso = Date.now(); edit = null; pinta(); }
 async function travar(t) {
   if (!Cofre.aberto) return;
-  try { await Cofre.salvar(); } catch (e) { return toast(msg(e) + ' O cofre continua aberto para não perder o que falta gravar.'); }
+  try { await Cofre.salvar(); } catch (e) { return toast(msg(e) + ' O diário de bordo continua aberto para não perder o que falta gravar.'); }
   fecha(); $('#toast').hidden = true; $('#toast').textContent = ''; Cofre.fechar(); const cor = S.paint; usaD(limpaD({ S: { paint: cor } })); G.txt = G.de = G.para = ''; edit = null; pinta(); telaAbrir(t);
 }
 
@@ -95,7 +95,7 @@ const A = {
   mais: b => { const k = b.dataset.k === 'soc' ? 'soc' : 'lit'; S[k] = Math.max(0, Math.min(LIM[k][1], S[k] + +b.dataset.v)); muda(); calc(); },
   cheia: async () => { try { await (document.fullscreenElement ? document.exitFullscreen() : $('#car').requestFullscreen()); } catch { toast('Este navegador não libera tela cheia aqui.'); } },
   lerRota: () => ocupado('#b-rota', 'Lendo…', lerRota, '#g-erro'),
-  salvaRota: () => formulario('Salvar rota', `${nf(S.dist)} km, ${nf(S.urb)}% urbano.`, [['nome', 'Nome', 'text', { v: S.rota.slice(0, 60), max: 60 }]], 'Salvar', v => { const t = limpaRota({ ...S, nome: v.nome }); if (!t) return 'Dê um nome à rota.'; if (Object.keys(D.T).length >= 300) return 'O limite é de 300 rotas.'; D.T[novoId()] = t; muda(); pinta(); toast(Cofre.aberto ? 'Rota salva no cofre.' : 'Rota guardada só até fechar. Crie um cofre para gravar.'); }),
+  salvaRota: () => formulario('Salvar rota', `${nf(S.dist)} km, ${nf(S.urb)}% urbano.`, [['nome', 'Nome', 'text', { v: S.rota.slice(0, 60), max: 60 }]], 'Salvar', v => { const t = limpaRota({ ...S, nome: v.nome }); if (!t) return 'Dê um nome à rota.'; if (Object.keys(D.T).length >= 300) return 'O limite é de 300 rotas.'; D.T[novoId()] = t; muda(); pinta(); toast(Cofre.aberto ? 'Rota salva no diário de bordo.' : 'Rota guardada só até fechar. Crie um diário de bordo para gravar.'); }),
   usaRota: b => { const t = D.T[b.dataset.i]; if (t) aplicaRota(t, t.nome, 'Rota aplicada.'); },
   apagaRota: b => { const a = clona(D.T); delete D.T[b.dataset.i]; muda(); pinta(); toast('Rota apagada.', () => { D.T = a; }); },
   levaCamp: () => { S.v2l = Math.min(35, Math.ceil(camping(S).total)); muda(); pinta(); toast('Energia do acampamento somada à viagem.'); },
@@ -108,7 +108,7 @@ const A = {
   zera: () => { const a = clona(S); Object.assign(S, limpaS({ paint: S.paint, trava: S.trava, rede: S.rede })); muda(); pinta(); toast('Ajustes no padrão. Leituras e rotas foram mantidas.', () => usaD({ ...D, S: a })); },
   backup: async () => { await Cofre.salvar(); if (await guarda(`tank300-${hoje()}.backup.json`, JSON.stringify(Cofre.ler()))) toast('Backup cifrado pronto.'); },
   copia: async () => { await Cofre.salvar(); copiar(JSON.stringify(Cofre.ler()), 'Backup cifrado copiado.'); },
-  restaurar: () => formulario('Restaurar backup', Cofre.aberto ? 'Os dados do backup substituem os de agora. A frase deste aparelho continua a mesma.' : 'O cofre volta com a frase e o código do dia do backup.', [['arq', 'Arquivo de backup', 'file', { ac: '.json,application/json' }], ['txt', 'Ou cole o backup copiado', 'area'], ['papel', 'Abrir com', 'escolha', { op: [['frase', 'Frase secreta da época'], ['codigo', 'Código de recuperação']] }], ['seg', 'Frase ou código', 'password']], 'Restaurar', async v => {
+  restaurar: () => formulario('Restaurar backup', Cofre.aberto ? 'Os dados do backup substituem os de agora. A frase deste aparelho continua a mesma.' : 'O diário de bordo volta com a frase e o código do dia do backup.', [['arq', 'Arquivo de backup', 'file', { ac: '.json,application/json' }], ['txt', 'Ou cole o backup copiado', 'area'], ['papel', 'Abrir com', 'escolha', { op: [['frase', 'Frase secreta da época'], ['codigo', 'Código de recuperação']] }], ['seg', 'Frase ou código', 'password']], 'Restaurar', async v => {
     const t = v.arq ? await leArq(v.arq, 20e6) : v.txt; if (!t) return 'Escolha o arquivo ou cole o backup.'; if (!v.seg) return 'Digite a frase ou o código.';
     const r = await Cofre.abrir(v.seg, v.papel === 'codigo' ? 'codigo' : 'frase', Cofre.lerBackup(t)), n = limpaD(r.dados);
     if (Cofre.aberto) { const a = clona(D); usaD(n); muda(); pinta(); toast('Backup restaurado.', () => usaD(a)); return; }
@@ -116,7 +116,7 @@ const A = {
   }),
   trocarFrase: () => formulario('Trocar frase secreta', 'O código de recuperação continua valendo. Backups antigos só abrem com a frase da época.', [['at', 'Frase de agora', 'password', { auto: 'current-password' }], ['n1', 'Nova frase', 'password', { auto: 'new-password' }], ['n2', 'Repita a nova frase', 'password', { auto: 'new-password' }]], 'Trocar', async v => { const k = forcaFrase(v.n1); if (!k.ok) return k.t; if (v.n1 !== v.n2) return 'As duas frases estão diferentes.'; await Cofre.salvar(); await Cofre.trocar({ atual: v.at, frase: v.n1 }); toast('Frase trocada.'); }),
   novoCodigo: () => formulario('Novo código de recuperação', 'O código atual deixa de valer.', [['at', 'Frase secreta', 'password', { auto: 'current-password' }]], 'Gerar', async v => { await Cofre.salvar(); const c = await Cofre.trocar({ atual: v.at, codigo: true }); setTimeout(() => telaCodigo(c), 0); }),
-  apagarTudo: async () => { if (!await confirma('Apagar tudo deste aparelho?', 'Leituras, rotas, ajustes e o cofre serão apagados sem volta. Só um backup recupera.', 'Apagar tudo')) return; Cofre.apagar(); try { localStorage.removeItem('tank300'); } catch { } antiga = null; usaD(limpaD({})); pinta(); toast('Tudo apagado deste aparelho.'); },
+  apagarTudo: async () => { if (!await confirma('Apagar tudo deste aparelho?', 'Leituras, rotas, ajustes e o diário de bordo serão apagados sem volta. Só um backup recupera.', 'Apagar tudo')) return; Cofre.apagar(); try { localStorage.removeItem('tank300'); } catch { } antiga = null; usaD(limpaD({})); pinta(); toast('Tudo apagado deste aparelho.'); },
   instalar: async () => { if (!instala) return; instala.prompt(); await instala.userChoice; instala = null; pinta(); }
 };
 const F = {
@@ -171,7 +171,7 @@ function inicio(q) {
   if (q?.D) usaD(limpaD(q.D));
   else try { const o = JSON.parse(localStorage.getItem('tank300')); if (o?.S) { antiga = o; usaD(limpaD({ S: o.S, R: Object.fromEntries((Array.isArray(o.R) ? o.R : []).filter(x => !x?.ex).map(x => [novoId(), x])) })); } } catch { } // amostra: sem as leituras fictícias
   const a = location.hash.slice(1); if (Object.hasOwn(ABAS, a)) aba = a; else if (Object.hasOwn(ABAS, q?.aba || '')) aba = q.aba; if (aba === 'viagem' || aba === 'cidade') S.modo = aba;
-  if (!crypto?.subtle) { pinta(); return toast('Este navegador não cifra dados. Atualize-o para usar o cofre.'); }
+  if (!crypto?.subtle) { pinta(); return toast('Este navegador não cifra dados. Atualize-o para usar o diário de bordo.'); }
   const tem = Cofre.existe(); pinta(); if (tem) telaAbrir();
 }
 window.claude?.hot?.snapshot(() => Cofre.aberto ? { aba } : { aba, D });
