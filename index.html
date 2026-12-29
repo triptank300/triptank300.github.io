@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autonomia Tank 300</title>
+<meta name="claude:search" content="Simulador de energia e combustível para o GWM Tank 300 PHEV Flex 2027, em versão de amostra. A pessoa escolhe Viagem ou Cidade, ajusta bateria, tanque, tração, terreno, carga e clima, e vê autonomia, custo e chegada. Registra leituras do painel para calibrar os cálculos. Mostra o carro em corte com os níveis. Também: calculadora de autonomia, consumo de híbrido plug-in.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161514);--ink:light-dark(#1b1917,#f3efea);--soft:light-dark(#f3f0ec,#24211f);--line:light-dark(#d9d3cb,#403b36);--mut:light-dark(#645c54,#b5aca2);--ele:light-dark(#1d5fd6,#79a9ff);--fue:light-dark(#a34a00,#ffa35c);--bad:light-dark(#b3142c,#ff8b98);
+--band:#e8501f;--body:#b43a12;--glass:#f7a585;--on:#1a0d07;--sel:#1b1917;--selt:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-paint=cinza]{--band:#8b8e90;--body:#5f6365;--glass:#c3c7c9;--on:#101112}
+[data-paint=preto]{--band:#1f2022;--body:#44474b;--glass:#8f969d;--on:#fff}
+[data-paint=vermelho]{--band:#a3131f;--body:#6d0a13;--glass:#e08089;--on:#fff}
+[data-paint=branco]{--band:#e9e8e4;--body:#b9b7b0;--glass:#f8f8f6;--on:#1b1917}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}
+h1,h2,.big,nav button{font-stretch:118%}
+h2{font-size:22px;font-weight:800;line-height:1.15}
+h3{font-size:16px;font-weight:700}
+small,.mut{color:var(--mut);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px}
+:focus-visible{outline:3px solid var(--ele);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;padding:6px 2px;font-size:14px;font-weight:600;min-height:52px;font-stretch:90%}
+nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.hero{background:var(--band);color:var(--on)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-block:20px 0}
+.hero h1{font-size:19px;font-weight:800}
+.hero .big{font-size:clamp(54px,13vw,104px);font-weight:900;line-height:.95;margin-top:14px;letter-spacing:-.02em}
+.hero .sub{font-size:17px;font-weight:600}
+.hero .ver{margin-top:12px;font-size:17px;max-width:44ch}
+.hero svg{display:block;width:100%;height:auto;align-self:end}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding-block:28px 44px}
+fieldset{border:0;padding:0;margin:0 0 26px}
+legend,summary{font-weight:800;font-size:19px;padding:0;margin-bottom:10px;font-stretch:112%}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin:0}
+summary::after{content:"Abrir";font-size:14px;font-weight:600;color:var(--mut)}
+details[open]>summary::after{content:"Fechar"}
+.f{margin-bottom:16px}
+.f>.l{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-weight:600}
+.f output{font-weight:800;white-space:nowrap}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:6px 12px;background:var(--soft);border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(:disabled){opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.seg label:has(:focus-visible){outline:3px solid var(--ele);outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin:16px 0 28px}
+.nums b{display:block;font-size:clamp(24px,2.4vw,32px);font-weight:900;line-height:1.05;font-stretch:112%}
+.warn{color:var(--bad);font-weight:600;margin:0 0 12px}
+.chart svg{display:block;width:100%;height:270px;overflow:visible}
+.chart text{fill:var(--mut);font-size:13px}
+.rows{display:grid;gap:4px;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row i{grid-column:1/-1;height:10px;background:var(--soft);border-radius:3px;overflow:hidden}
+.row i u{display:block;height:100%;background:var(--mut)}
+.row.now i u{background:var(--ink)}
+.row button{min-height:44px;padding:4px 12px;font-size:14px;font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;text-align:center;font-size:14px}
+.week div{height:170px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}
+.week div u{position:absolute;inset:auto 0 0;background:var(--ele);opacity:.35}
+.week div s{position:absolute;inset:auto 0 0;background:var(--ele)}
+.inp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.inp label{font-weight:600;font-size:15px;display:grid;gap:4px;align-content:end}
+.inp input,.inp select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
+.pri{background:var(--ink);color:var(--bg);font-weight:700;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+td,th{padding:9px 8px 9px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+td:last-child{color:var(--mut)}
+.car{background:#111011;color:#fff;min-height:calc(100svh - 62px);display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:16px max(16px,3vw)}
+.car .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:clamp(17px,2.4vw,26px)}
+.car button{border-color:#5a5654;min-height:56px;min-width:56px;font-weight:800;font-size:18px}
+.car button[aria-pressed=true]{background:#fff;color:#111}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:center}
+.tri b{display:block;font-size:clamp(40px,11vw,150px);font-weight:900;line-height:1;letter-spacing:-.02em}
+.tri span{font-size:clamp(15px,2vw,24px);font-weight:600;color:#d5d0cc}
+.tri .e b{color:#8db6ff}.tri .c b{color:#ffab6b}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+.ctl>div{display:flex;gap:8px;align-items:center;font-weight:700;font-size:18px}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:84px;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 14px;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw}
+#toast button{border-color:currentColor}
+[hidden]{display:none!important}
+@media(max-width:480px) and (orientation:portrait){.tri{grid-template-columns:minmax(0,1fr)}.tri b{font-size:76px}}
+@media(max-height:480px) and (orientation:landscape){.car{min-height:calc(100svh - 50px);padding-block:8px;gap:6px}.tri b{font-size:21vh}nav button{min-height:40px}.car button{min-height:46px}}
+@media(min-width:860px){
+body{padding-bottom:0}
+nav{position:sticky;inset:0 0 auto;border:0;border-bottom:1px solid var(--line);padding:6px max(16px,4vw);justify-content:center;gap:6px}
+nav button{flex:0 1 150px;font-size:16px;min-height:46px;font-stretch:108%}
+.hero .w{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding-top:32px}
+.hero .txt{padding-bottom:32px}.hero .big{font-size:clamp(52px,6.6vw,92px);white-space:nowrap}#hc{align-self:end}
+.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
+.nums{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Telas"></nav>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+
+<script id="motor">
+/* MOTOR DE CÁLCULO: funções puras, sem tela */
+const SPEC={bat:37.11,tank:70,evkm:74,kml:{g:{c:7.5,r:7.6},e:{c:5.4,r:5.7}},peso:2630,carga:440,ac:6.6,dc:46};
+const TER={normal:['Normal',1,['2H','4H','4L']],neve:['Neve',1.12,['4H']],montanha:['Montanha',1.4,['4L']],rocha:['Rocha',2,['4L']],lama:['Lama e areia',1.7,['4L']],acidentada:['Estrada acidentada',1.3,['4L']],expert:['Expert',1,['2H','4H']]};
+const TRA={'2H':1,'4H':1.05,'4L':1.25};
+const COND={eco:.94,normal:1,sport:1.12};
+const REG={baixo:{c:1.06,r:1.01,d:.45},padrao:{c:1,r:1,d:.58},alto:{c:.96,r:.99,d:.68}};
+const PNEU={cal:1,m20:1.05,m40:1.12};
+const TETO={nada:1,caixa:1.12,barraca:1.2};
+const TRAF={livre:[35,.94],normal:[25,1],pesado:[14,1.14]};
+const AR={off:0,on:1.2,max:2.6};
+const CAL0={e:{c:1,r:1},f:{c:1,r:1}};
+const lhv=S=>8.9-(8.9-6.1)*S.et/100;
+/* consumo por km: kWh se elétrico, litros se combustão */
+function rates(S,cy,cal=CAL0){
+  const M=SPEC.peso+75+S.carga+S.reb, M0=SPEC.peso+75, x=S.et/100;
+  const kE=SPEC.bat/SPEC.evkm*(cy=='c'?1.012:.985);
+  let l=(1-x)/SPEC.kml.g[cy]+x/SPEC.kml.e[cy], k, v, rg=REG[S.reg][cy];
+  if(cy=='c'){v=TRAF[S.traf][0];k=TRAF[S.traf][1]*(.45+.55*M/M0)}
+  else{
+    v=S.tra=='4L'?Math.min(S.vel,40):S.vel;
+    const F=(kmh,m,vento,area)=>.012*m*9.81+.897*area*(Math.max(0,kmh+vento)/3.6)**2;
+    k=.25+.75*F(v,M,S.vento,TETO[S.teto]*(S.reb?1.25:1))/F(100,M0,0,1);
+  }
+  k*=TRA[S.tra]*TER[S.ter][1]*COND[S.cond]*PNEU[S.pneu]*(1+.03*S.bloq)*(S.chuva=='sim'?1.05:1);
+  const aux=AR[S.ar]/v;
+  return{e:(kE*k*rg+aux)*cal.e[cy],l:(l*k*(1+(rg-1)*.5)+aux/(.28*lhv(S)))*cal.f[cy],v};
+}
+const preco=S=>S.pg*(1-S.et/100)+S.pe*S.et/100;
+const piso=S=>S.pot=='ev'?S.piso:S.res;
+function range(S,cal,pu){
+  const c=rates(S,'c',cal),r=rates(S,'r',cal),e=c.e*pu+r.e*(1-pu),l=c.l*pu+r.l*(1-pu);
+  const el=Math.max(0,S.soc-piso(S))/100*SPEC.bat/e;
+  return{el,co:S.lit/l,tot:el+S.lit/l,kml:1/l,kwh:e*100};
+}
+function trip(S,cal,tank=S.lit){
+  const N=80,d=Math.max(1,S.dist),dx=d/N,pu=S.urb/100,c=rates(S,'c',cal),r=rates(S,'r',cal),H=lhv(S);
+  const M=SPEC.peso+75+S.carga+S.reb,W=M*9.81/3.6e6/d,rec=REG[S.reg].d;
+  const ge=W*(S.sobe/.85-S.desce*rec),gf=W*(S.sobe-S.desce*rec*.7)/.3/H;
+  const ov=(a,b,p,q)=>Math.max(0,Math.min(b,q)-Math.max(a,p));
+  const st=[...Array(N)].map((_,k)=>{const a=k/N,b=(k+1)/N,u=(ov(a,b,0,pu/2)+ov(a,b,1-pu/2,1))*N;
+    const e0=c.e*u+r.e*(1-u),l0=c.l*u+r.l*(1-u);
+    return{u,e:dx*Math.max(.25*e0,e0+ge),l:dx*Math.max(.25*l0,l0+gf),h:dx*(u/c.v+(1-u)/r.v)}});
+  let soc=S.soc,L=tank,kwh=0,lit=0,kmE=0,seco=null,falha=null,dc=0,tDC=0,h=0;const fl=piso(S),pts=[[0,soc,L]];
+  const leg=(a,b)=>{
+    const s=st.slice(a,b),Eb=Math.max(0,soc-fl)/100*SPEC.bat;
+    const tot=s.reduce((t,q)=>t+q.e,0),Eu=s.reduce((t,q)=>t+q.e*q.u,0),su=Eu?Math.min(1,Eb/Eu):0,sr=tot-Eu>1e-9?Math.min(1,Math.max(0,Eb-Eu)/(tot-Eu)):0;
+    s.forEach((q,i)=>{
+      if(falha!==null)return;
+      let f=S.pot=='ev'?Math.min(1,Math.max(0,soc-fl)/100*SPEC.bat/q.e):S.pot=='hev'?Math.min(1,Eb/tot):q.u*su+(1-q.u)*sr;
+      let l=q.l*(1-f);
+      if(S.pot!='ev'&&soc<fl-.05){const g=Math.min((fl-soc)/100*SPEC.bat,8*q.h);if(L>g/(.3*H)+l){l+=g/(.3*H);soc+=g/SPEC.bat*100}}
+      if(l>L){const falta=1-L/l;if(seco===null)seco=(a+i)*dx;f+=(1-f)*falta;l=L}
+      const e=q.e*f;soc-=e/SPEC.bat*100;L-=l;lit+=l;kwh+=e;kmE+=dx*f;h+=q.h;
+      if(soc<0){soc=0;falha=(a+i)*dx}
+      pts.push([(a+i+1)*dx,soc,L]);
+    });
+  };
+  if(S.dcp=='sim'){leg(0,N/2);if(falha===null&&soc<80){dc=(80-soc)/100*SPEC.bat;tDC=dc/SPEC.dc*60;soc=80;pts.push([d/2,80,L])}leg(N/2,N)}else leg(0,N);
+  const casa=Math.max(0,kwh-dc);
+  return{soc,L,lit,kwh,kmE,seco,falha,dc,tDC,h,pts,v2l:Math.max(0,soc-SPEC.bat*0)/100*SPEC.bat,custo:lit*preco(S)+casa/.9*S.pk+dc/.92*S.pd};
+}
+function city(S,cal){
+  const c=rates(S,'c',cal),fl=piso(S),sh={ev:1,hev:.6,int:.85}[S.pot],carr=i=>({dia:1,dois:i%2==0,fds:i>4,nunca:0})[S.freq];
+  let soc=S.soc,W=[];
+  for(let w=0;w<6;w++){W=[];for(let i=0;i<7;i++){
+    const km=i<S.dias?S.kmd:0,ini=soc,disp=Math.max(0,soc-fl)/100*SPEC.bat,kE=Math.min(km*sh,disp/c.e),l=(km-kE)*c.l;
+    soc-=kE*c.e/SPEC.bat*100;const fim=soc;let g=0;
+    if(carr(i)&&soc<S.lim){g=Math.min((S.lim-soc)/100*SPEC.bat,(+S.tom)*8*.9);soc+=g/SPEC.bat*100}
+    W.push({ini,fim,km,kE,l,g})}}
+  const t=k=>W.reduce((a,b)=>a+b[k],0),m=30.4/7,km=t('km')*m,lit=t('l')*m,kwh=t('g')/.9*m;
+  return{W,km,lit,kwh,pe:t('km')?t('kE')/t('km')*100:0,custo:lit*preco(S)+kwh*S.pk,horas:Math.max(...W.map(d=>d.g))/.9/S.tom,tanque:lit?S.lit/lit*30.4:Infinity,so:km*c.l*preco(S)};
+}
+/* melhor ajuste de cada par modo de potência x combustível */
+function combos(S,cal,modo){
+  const out=[];let n=0;
+  for(const pot of['ev','hev','int'])for(const et of[0,100]){let best=null;
+    for(const res of pot=='ev'?[S.res]:[30,40,50,60,70,80])for(const reg of Object.keys(REG))for(const cond of Object.keys(COND)){
+      n++;const q={...S,pot,et,res,reg,cond},r=modo=='cidade'?city(q,cal):trip(q,cal,999);
+      if(!best||r.custo<best.custo-1e-6)best={pot,et,res,reg,cond,custo:r.custo,lit:r.lit}}
+    out.push(best)}
+  return{n,list:out.sort((a,b)=>a.custo-b.custo)};
+}
+/* aprendizado: compara cada leitura com a previsão; pesa por km e por recência */
+const BASE={carga:75,reb:0,et:0,traf:'normal',vel:100,tra:'2H',ter:'normal',vento:0,teto:'nada',cond:'normal',pneu:'cal',bloq:0,chuva:'nao',ar:'on',reg:'padrao'};
+function ler(x,cal=CAL0){
+  const r=rates({...BASE,et:x.et},x.cy,cal),e=Math.max(0,x.s0-x.s1)/100*SPEC.bat/r.e,l=x.lit/r.l;
+  return{razao:(e+l)/x.km,pe:e+l?e/(e+l):0};
+}
+function calibrar(R,hoje=Date.now()){
+  const cal={e:{},f:{}};
+  for(const t of['e','f'])for(const cy of['c','r']){let a=60,b=60;
+    for(const x of R){if(x.cy!=cy)continue;const q=ler(x);if(!(q.razao>.4&&q.razao<2.5))continue;
+      const idade=Math.max(0,(hoje-new Date(x.d+'T12:00'))/864e5),w=x.km*(t=='e'?q.pe:1-q.pe)*.5**(idade/120);a+=w*q.razao;b+=w}
+    cal[t][cy]=a/b}
+  return cal;
+}
+</script>
+
+<script>
+{
+const DEF={aba:'viagem',modo:'viagem',paint:'laranja',soc:90,lit:50,et:0,pot:'int',res:30,reg:'padrao',cond:'normal',tra:'2H',ter:'normal',bloq:0,carga:180,reb:0,teto:'nada',pneu:'cal',ar:'on',chuva:'nao',vento:0,
+dist:320,urb:15,vel:100,sobe:1200,desce:400,dcp:'nao',v2l:0,kmd:45,dias:5,traf:'normal',freq:'dia',lim:100,tom:'6.6',pg:6.3,pe:4.4,pk:.85,pd:2.2,piso:12};
+const dia=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const EX=()=>[{d:dia(41),km:212,cy:'r',s0:80,s1:30,lit:25.5,et:0,ex:1},{d:dia(26),km:38,cy:'c',s0:90,s1:30,lit:0,et:0,ex:1},{d:dia(12),km:140,cy:'r',s0:30,s1:30,lit:27.2,et:100,ex:1},{d:dia(4),km:52,cy:'c',s0:100,s1:32,lit:1.4,et:100,ex:1}];
+let S={...DEF},R=EX(),edit=-1,cal;
+const $=i=>document.getElementById(i),app=$('app');
+const nf=(n,c=0)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}),rs=(n,c=0)=>'R$ '+nf(n,c);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const POT={ev:'EV',hev:'HEV',int:'Inteligente'};
+const save=()=>{try{localStorage.setItem('tank300',JSON.stringify({S,R}))}catch{}};
+const load=o=>{if(o?.S)S={...DEF,...o.S};if(Array.isArray(o?.R))R=o.R.map(limpa).filter(Boolean)};
+const limpa=x=>{const y={d:String(x.d),km:+x.km,cy:x.cy=='c'?'c':'r',s0:+x.s0,s1:+x.s1,lit:+x.lit,et:+x.et||0};if(x.ex)y.ex=1;
+  return /^\d{4}-\d\d-\d\d$/.test(y.d)&&y.km>0&&[y.s0,y.s1].every(v=>v>=0&&v<=100)&&y.lit>=0&&y.et>=0&&y.et<=100?y:null};
+
+const rng=(k,t,a,b,s,u='',c=0)=>`<div class="f"><div class="l"><label for="i-${k}">${t}</label><output id="o-${k}" data-u="${u}" data-c="${c}">${nf(S[k],c)}${u}</output></div><input type="range" id="i-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></div>`;
+const seg=(k,t,o,off=[])=>`<div class="f" role="radiogroup" aria-label="${t}"><div class="l"><span>${t}</span></div><div class="seg">${Object.entries(o).map(([v,n])=>`<label><input type="radio" id="i-${k}-${v.replace('.','_')}" name="${k}" data-k="${k}" value="${v}" ${String(S[k])==v?'checked':''} ${off.includes(v)?'disabled':''}>${n}</label>`).join('')}</div></div>`;
+const aberto={};
+const det=(id,t,h)=>`<details id="d-${id}" ${aberto[id]?'open':''}><summary>${t}</summary><div style="padding-top:10px">${h}</div></details>`;
+
+const energia=()=>`<fieldset><legend>O que está a bordo</legend>${rng('soc','Bateria',0,100,1,'%')}${rng('lit','Tanque',0,70,1,' L')}${rng('et','Etanol na mistura do tanque',0,100,5,'%')}</fieldset>
+<fieldset><legend>Modo de potência</legend>${seg('pot','Potência',POT)}${S.pot=='ev'?'':rng('res','Reserva de energia',30,80,5,'%')}${seg('reg','Regeneração',{baixo:'Baixo',padrao:'Padrão',alto:'Alto'})}${seg('cond','Condução',{eco:'Eco',normal:'Normal',sport:'Sport'})}</fieldset>`;
+const terreno=()=>det('ter','Tração e terreno',seg('ter','Sistema Todo-Terreno',Object.fromEntries(Object.entries(TER).map(([k,v])=>[k,v[0]])))+seg('tra','Tração',{'2H':'2H','4H':'4H','4L':'4L'},['2H','4H','4L'].filter(t=>!TER[S.ter][2].includes(t)))+seg('bloq','Bloqueios',{0:'Nenhum',1:'Central',2:'+ traseiro',3:'+ dianteiro'},S.tra=='2H'?['1','2','3']:[]));
+const cond=()=>det('con','Carga, clima e pneus',rng('carga','Passageiros e bagagem',0,440,10,' kg')+rng('reb','Reboque',0,2500,50,' kg')+seg('teto','No teto',{nada:'Nada',caixa:'Bagageiro',barraca:'Barraca'})+seg('pneu','Pneus',{cal:'Calibrados',m20:'−20%',m40:'−40%'})+seg('ar','Ar-condicionado',{off:'Desligado',on:'Ligado',max:'Máximo'})+seg('chuva','Piso molhado',{nao:'Não',sim:'Sim'})+(S.aba=='viagem'?rng('vento','Vento contra (+) ou a favor (−)',-40,40,5,' km/h'):''));
+
+function carro(){
+  const b=S.soc/100*138,t=S.lit/70*70;
+  return `<svg viewBox="0 0 640 270" role="img" aria-label="Tank 300 em corte: bateria ${S.soc}%, tanque ${S.lit} litros">
+<path d="M0 214Q110 150 250 182T640 150V270H0Z" fill="var(--on)" opacity=".1"/><rect y="238" width="640" height="32" fill="var(--on)" opacity=".85"/>
+<rect x="582" y="92" width="26" height="92" rx="10" fill="#141313"/><rect x="588" y="112" width="20" height="52" rx="6" fill="#4a4745"/>
+<path d="M256 40H540M280 40V50M400 40V50M520 40V50" stroke="#141313" stroke-width="6" fill="none"/>
+<path d="M52 196V142Q53 126 72 122L204 110 246 58Q252 48 268 48H552Q570 48 573 64L584 120V196Z" fill="var(--body)"/>
+<path d="M52 196V170H584V196Z" fill="#000" opacity=".22"/><path d="M204 110 246 58Q252 48 268 48H552" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+<path d="M226 110 260 66Q263 62 270 62H330V110ZM342 62H438V110H342ZM450 62H545Q554 62 556 70L564 110H450Z" fill="var(--glass)"/>
+<path d="M270 62H300L262 110H226L260 66Q263 62 270 62ZM380 62H408L370 110H342V108Z" fill="#fff" opacity=".28"/>
+<path d="M336 114V194M444 114V170M206 114V170" stroke="#000" stroke-opacity=".35" stroke-width="2.5"/><path d="M346 126H368M454 126H476" stroke="#141313" stroke-width="6" stroke-linecap="round"/>
+<path d="M36 184H96V212H44Q36 212 36 204ZM556 184H604V212H556Z" fill="#141313"/><circle cx="68" cy="146" r="13" fill="#fff"/><path d="M50 146H86" stroke="#141313" stroke-width="4"/><rect x="570" y="126" width="12" height="42" rx="3" fill="#ff3b3b"/>
+<path d="M80 200A62 62 0 0 1 204 200ZM434 200A62 62 0 0 1 558 200Z" fill="#141313"/>
+${[142,496].map(x=>`<circle cx="${x}" cy="198" r="47" fill="#0c0b0b"/><circle cx="${x}" cy="198" r="29" fill="#4a4745"/>${[0,60,120].map(a=>`<path d="M${x-26} 198H${x+26}" stroke="#16100d" stroke-width="7" transform="rotate(${a} ${x} 198)"/>`).join('')}<circle cx="${x}" cy="198" r="8" fill="#ddd"/>`).join('')}
+<rect x="208" y="176" width="142" height="38" rx="5" fill="#fff"/><rect x="210" y="178" width="${b}" height="34" rx="3" fill="#1d5fd6"/>
+<rect x="356" y="176" width="74" height="38" rx="5" fill="#fff"/><rect x="358" y="178" width="${t}" height="34" rx="3" fill="#a34a00"/>
+<g font-family="Archivo,sans-serif" font-weight="800" font-size="19" fill="#fff" stroke="#141313" stroke-width="4" paint-order="stroke" text-anchor="middle"><text x="279" y="202">Bateria ${S.soc}%</text><text x="393" y="202">${S.lit} L</text></g></svg>`}
+
+const hero=()=>`<header class="hero"><div class="w"><div class="txt"><h1>Autonomia Tank 300</h1><div id="hv"></div></div><div id="hc"></div></div></header>`;
+const T={
+viagem:()=>hero()+`<div class="w cols"><section><fieldset><legend>Rota</legend>${rng('dist','Distância',10,1500,10,' km')}${rng('urb','Trecho urbano',0,100,5,'%')}${rng('vel','Velocidade na estrada',40,140,5,' km/h')}${rng('sobe','Subida acumulada',0,4000,50,' m')}${rng('desce','Descida acumulada',0,4000,50,' m')}${seg('dcp','Recarga rápida no meio do caminho',{nao:'Não',sim:'Sim, até 80%'})}${rng('v2l','Energia para usar no destino (V2L)',0,25,1,' kWh')}</fieldset>${energia()}${terreno()}${cond()}</section><section id="res"></section></div>`,
+cidade:()=>hero()+`<div class="w cols"><section><fieldset><legend>Rotina</legend>${rng('kmd','Rodagem por dia',5,200,5,' km')}${rng('dias','Dias por semana',1,7,1,'')}${seg('traf','Trânsito',{livre:'Livre',normal:'Normal',pesado:'Pesado'})}</fieldset><fieldset><legend>Recarga</legend>${seg('freq','Quando recarrega',{dia:'Toda noite',dois:'Noite sim, noite não',fds:'Fim de semana',nunca:'Nunca'})}${seg('tom','Onde',{'6.6':'Wallbox 6,6 kW','2.2':'Tomada 2,2 kW'})}${rng('lim','Carregar até',50,100,5,'%')}</fieldset>${energia()}${terreno()}${cond()}</section><section id="res"></section></div>`,
+carro:()=>`<section class="car" id="car"></section>`,
+leituras:()=>{const x=edit>=0?R[edit]:{d:dia(0),km:'',cy:'c',s0:'',s1:'',lit:'',et:S.et};
+return `<div class="w cols"><section><h2>${edit>=0?'Editar leitura':'Nova leitura do painel'}</h2><p class="mut">Anote ao desligar o carro. Quanto mais leituras, mais o simulador se ajusta ao seu Tank.</p>
+<form id="fl"><div class="inp"><label for="r-d">Data<input id="r-d" type="date" required value="${esc(x.d)}"></label><label for="r-km">Km rodados<input id="r-km" inputmode="decimal" required value="${esc(x.km)}"></label><label for="r-cy">Percurso<select id="r-cy"><option value="c">Cidade</option><option value="r" ${x.cy=='r'?'selected':''}>Estrada</option></select></label><label for="r-s0">Bateria na saída, %<input id="r-s0" inputmode="decimal" required value="${esc(x.s0)}"></label><label for="r-s1">Bateria na chegada, %<input id="r-s1" inputmode="decimal" required value="${esc(x.s1)}"></label><label for="r-lit">Combustível gasto, L<input id="r-lit" inputmode="decimal" required value="${esc(x.lit)}"></label><label for="r-et">Etanol no tanque, %<input id="r-et" inputmode="decimal" required value="${esc(x.et)}"></label></div><p class="warn" id="fe" hidden></p><div class="bar"><button class="pri">Salvar leitura</button>${edit>=0?'<button type="button" data-a="cancela">Cancelar</button>':''}</div></form>
+<h2 style="margin-top:28px">Trazer leituras antigas</h2><p class="mut">Uma por linha: data; km; cidade ou estrada; bateria na saída; na chegada; litros; % de etanol.</p><textarea id="csv" rows="4" aria-label="Leituras antigas" placeholder="2026-11-20; 48; cidade; 95; 30; 0; 0"></textarea><div class="bar"><button data-a="importa">Importar linhas</button><label class="mut" for="arq" style="align-self:center">ou um arquivo CSV:</label><input type="file" id="arq" accept=".csv,.txt" style="max-width:230px"></div></section><section id="res"></section></div>`},
+ajustes:()=>`<div class="w cols"><section><h2>Preços</h2><div class="inp">${[['pg','Gasolina, R$/L'],['pe','Etanol, R$/L'],['pk','Energia em casa, R$/kWh'],['pd','Recarga rápida, R$/kWh']].map(([k,t])=>`<label for="n-${k}">${t}<input id="n-${k}" data-n="${k}" inputmode="decimal" value="${nf(S[k],2)}"></label>`).join('')}</div>
+<fieldset style="margin-top:22px"><legend>Carro</legend>${seg('paint','Cor do seu Tank',{laranja:'Laranja Saara',cinza:'Cinza Dakar',preto:'Preto Khalifa',vermelho:'Vermelho Brava',branco:'Branco Noronha'})}${rng('piso','Mínimo da bateria no modo EV',5,30,1,'%')}</fieldset>
+<h2>Levar para outro aparelho</h2><p class="mut">Copie o código aqui e cole no outro celular ou PC.</p><div class="bar"><button data-a="copia">Copiar meus dados</button></div><textarea id="bk" rows="3" aria-label="Código de dados" placeholder="Cole aqui o código"></textarea><div class="bar"><button data-a="restaura">Restaurar do código</button><button data-a="zera">Voltar ajustes ao padrão</button></div></section>
+<section><h2>De onde vem cada número</h2><table><tbody>${[['Bateria','37,11 kWh','Ficha GWM'],['Tanque','70 L','Ficha GWM'],['Autonomia elétrica','74 km','Ficha GWM, Inmetro'],['Gasolina, cidade e estrada','7,5 e 7,6 km/l','Ficha GWM, modo híbrido'],['Etanol, cidade e estrada','5,4 e 5,7 km/l','Ficha GWM, modo híbrido'],['Recarga','6,6 kW AC, 50 kW DC','Ficha GWM'],['Reserva de energia','30% a 80%','Ficha GWM'],['Peso e carga','2.630 kg e 440 kg','Ficha GWM'],['Terreno e tração','9 modos do sistema Todo-Terreno','Combinações da ficha; efeito no consumo estimado'],['Regeneração, condução, pneus, teto','Fatores de consumo','Estimativa'],['Velocidade, vento, serra, ar','Cálculo físico','Estimativa'],['Mínimo no modo EV','12%','Estimativa, ajustável'],['Assistente de direção','Leve, Conforto, Esportivo','Tratado como sem efeito no consumo']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="mut" style="margin-top:12px">Os 18,3 km/l divulgados com gasolina são “km/e”, o equivalente do modo elétrico. Não são o consumo do motor a combustão.</p></section></div>`
+};
+
+function comp(){
+  const {n,list}=combos(S,cal,S.aba),mx=Math.max(...list.map(x=>x.custo),1);
+  return `<h2 style="margin-top:34px">Qual combinação sai mais barata</h2><p class="mut">${n} combinações testadas de potência, reserva, regeneração, condução e combustível. Abaixo, a melhor de cada par.</p><div class="rows">${list.map((x,i)=>{const now=x.pot==S.pot&&x.et==S.et;return `<div class="row ${now?'now':''}"><span><b>${POT[x.pot]} com ${x.et?'etanol':'gasolina'}</b><br><small>${x.pot=='ev'?'':'Reserva '+x.res+'%, '}${nf(x.lit,x.lit<10?1:0)} L${now?', é o par que você usa agora':''}</small></span><b>${rs(x.custo)}</b><button data-a="usa" data-i="${i}">Usar</button><i><u style="width:${x.custo/mx*100}%"></u></i></div>`}).join('')}</div>`;
+}
+let lista=[],pts=[];
+function avisos(){const a=[];if(S.reb>750)a.push('Reboque acima de 750 kg precisa ter freio próprio.');if(S.tra=='4L'&&S.aba=='viagem')a.push('Em 4L o cálculo limita a velocidade a 40 km/h.');if(S.pot!='ev'&&S.soc<S.res)a.push(`Bateria abaixo da reserva de ${S.res}%: o motor gasta combustível para recarregá-la.`);return a.map(t=>`<p class="warn">${t}</p>`).join('')}
+function draw(){
+  const el=$('gr');if(!el||!pts.length)return;const w=el.clientWidth,l=44,r=w-8,X=k=>l+(r-l)*k/pts.at(-1)[0],P=(i,mx,y0,h)=>pts.map(p=>[X(p[0]),y0+h-h*p[i]/mx]);
+  const area=(i,mx,y0,h,c)=>{const q=P(i,mx,y0,h);return `<path d="M${q[0][0]} ${y0+h}L${q.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}L${q.at(-1)[0]} ${y0+h}Z" fill="${c}" opacity=".22"/><path d="M${q.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="3"/>`};
+  const eixo=(y0,h,a,b)=>`<path d="M${l} ${y0}H${r}M${l} ${y0+h}H${r}" stroke="var(--line)"/><text x="${l-6}" y="${y0+5}" text-anchor="end">${a}</text><text x="${l-6}" y="${y0+h+4}" text-anchor="end">${b}</text>`;
+  el.innerHTML=eixo(24,90,'100%','0')+area(1,100,24,90,'var(--ele)')+eixo(150,90,'70 L','0')+area(2,70,150,90,'var(--fue)')+`<text x="${l}" y="14" style="fill:var(--ele);font-weight:700">Bateria</text><text x="${l}" y="140" style="fill:var(--fue);font-weight:700">Tanque</text>`+[0,.5,1].map(f=>`<text x="${X(pts.at(-1)[0]*f)}" y="262" text-anchor="${f==0?'start':f==1?'end':'middle'}">${nf(pts.at(-1)[0]*f)} km</text>`).join('');
+}
+const ro=new ResizeObserver(draw);
+const nums=a=>`<div class="nums">${a.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>`;
+function calc(){
+  cal=calibrar(R);const a=S.aba;document.documentElement.dataset.paint=S.paint;
+  const exs=R.some(x=>x.ex),nota=exs?`<p class="mut" style="margin-top:20px">O cálculo inclui ${R.filter(x=>x.ex).length} leitura(s) fictícia(s), só para mostrar o ajuste. Apague-as em Leituras.</p>`:'';
+  if(a=='viagem'){
+    const t=trip(S,cal),g=range(S,cal,S.urb/100),falta=t.seco!==null?trip(S,cal,999).lit-S.lit:0,fimV=t.soc-S.v2l/SPEC.bat*100;pts=t.pts;
+    $('hv').innerHTML=`<p class="big">${nf(g.tot)} km</p><p class="sub">de autonomia no plano, nestas condições</p><p class="ver">${t.falha!==null?`Não chega: para perto do km ${nf(t.falha)}. ${falta+S.lit>70?'Será preciso parar no caminho e somar':'Abasteça mais'} ${nf(Math.ceil(falta))} L.`:t.seco!==null?`O tanque seca no km ${nf(t.seco)} e o resto vai na bateria. Abasteça mais ${nf(Math.ceil(falta))} L.`:`Os ${nf(S.dist)} km cabem: você chega com ${nf(t.soc)}% de bateria e ${nf(t.L)} L no tanque.`}</p>`;
+    lista=combos(S,cal,a).list;
+    $('res').innerHTML=avisos()+`<h2>${t.falha!==null?'Falta energia para esta viagem':'Bateria e tanque ao longo da viagem'}</h2><div class="chart" style="margin-top:14px"><svg id="gr" role="img" aria-label="Bateria e tanque por quilômetro"></svg></div>${nums([[rs(t.custo),'custo do trajeto'],[nf(t.lit,1)+' L','combustível'],[nf(t.kwh,1)+' kWh','da bateria'],[Math.floor(t.h+t.tDC/60)+'h'+String(Math.floor((t.h*60+t.tDC)%60)).padStart(2,'0'),t.tDC?`com ${nf(t.tDC)} min de recarga`:'rodando, sem paradas']])}${S.v2l?`<p class="${fimV<0?'warn':''}">${fimV<0?`Faltam ${nf(-fimV/100*SPEC.bat,1)} kWh para o uso no destino. Suba a reserva de energia.`:`No destino, depois de usar ${S.v2l} kWh, sobram ${nf(fimV)}% de bateria.`}</p>`:''}<p class="mut">Neste cenário: ${nf(g.kml,1)} km/l com o motor e ${nf(g.kwh)} kWh/100 km no elétrico.</p>${comp()}${nota}`;
+    ro.disconnect();ro.observe($('gr'));draw();
+  }else if(a=='cidade'){
+    const c=city(S,cal),g=range(S,cal,1);lista=combos(S,cal,a).list;
+    $('hv').innerHTML=`<p class="big">${rs(c.custo)}</p><p class="sub">por mês, para rodar ${nf(c.km)} km</p><p class="ver">${c.pe>99.5?'A rotina inteira cabe no modo elétrico, sem gastar combustível.':`${nf(c.pe)}% dos quilômetros saem da bateria. O motor completa com ${nf(c.lit)} L por mês.`}</p>`;
+    $('res').innerHTML=avisos()+`<h2>Bateria em cada dia da semana</h2><p class="mut">Cor forte: o que resta na volta para casa. Cor fraca: o que foi gasto no dia.</p><div class="week">${c.W.map((d,i)=>`<span><div><u style="height:${d.ini}%"></u><s style="height:${d.fim}%"></s></div>${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]}<br><b>${nf(d.fim)}%</b></span>`).join('')}</div>${nums([[nf(g.el)+' km','só na bateria, agora'],[nf(c.lit)+' L','combustível por mês'],[nf(c.kwh)+' kWh','da tomada por mês'],[c.horas>0?nf(c.horas,1)+' h':'Sem recarga',c.horas>0?'maior recarga da semana':'na semana']])}<p>${c.so>c.custo?`Recarregar economiza ${rs(c.so-c.custo)} por mês em relação a rodar só com o motor.`:'Nesta rotina a tomada não reduz o custo.'} ${isFinite(c.tanque)?`O tanque atual dura cerca de ${nf(c.tanque)} dias.`:''}</p>${comp()}${nota}`;
+  }else if(a=='carro'){
+    const v=S.modo=='viagem',g=range(S,cal,v?S.urb/100:1),t=trip(S,cal);
+    $('car').innerHTML=`<div class="top"><span>${v?`Viagem de ${nf(S.dist)} km: ${t.falha!==null||t.seco!==null?'falta combustível':`chega com ${nf(t.soc)}% e ${nf(t.L)} L`}`:'Cidade'}</span><button data-a="cheia">Tela cheia</button></div><div class="tri"><div class="e"><b>${nf(g.el)}</b><span>km na bateria</span></div><div class="c"><b>${nf(g.co)}</b><span>km no tanque</span></div><div><b>${nf(g.tot)}</b><span>km no total</span></div></div><div class="ctl"><div>${Object.entries(POT).map(([k,n])=>`<button data-a="pot" data-v="${k}" aria-pressed="${S.pot==k}">${n}</button>`).join('')}</div><div><button data-a="mais" data-k="soc" data-v="-5" aria-label="Menos 5% de bateria">−</button>${S.soc}%<button data-a="mais" data-k="soc" data-v="5" aria-label="Mais 5% de bateria">+</button></div><div><button data-a="mais" data-k="lit" data-v="-5" aria-label="Menos 5 litros">−</button>${S.lit} L<button data-a="mais" data-k="lit" data-v="5" aria-label="Mais 5 litros">+</button></div></div>`;
+  }else if(a=='leituras'){
+    const p=x=>(x-1)*100,k=[['Elétrico na cidade',cal.e.c],['Elétrico na estrada',cal.e.r],['Combustível na cidade',cal.f.c],['Combustível na estrada',cal.f.r]];
+    const er=c=>R.length?R.reduce((s,x)=>s+Math.abs(ler(x,c).razao-1),0)/R.length*100:0;
+    $('res').innerHTML=`<h2>${R.length?`Erro médio caiu de ${nf(er(CAL0),1)}% para ${nf(er(cal),1)}%`:'Sem leituras ainda'}</h2><p class="mut">${R.length?'Comparação entre a previsão da ficha e a previsão já ajustada, nas mesmas leituras.':'O simulador está usando só os números da ficha GWM.'}</p>${nums(k.map(([t,v])=>[(p(v)>=.5?'+':'')+nf(Math.round(p(v))||0)+'%',t]))}<p class="mut">Positivo: seu carro gasta mais que a ficha. Leituras recentes e mais longas pesam mais.</p>
+<h2 style="margin-top:30px">Histórico</h2>${exs?'<p class="mut">As marcadas como exemplo são fictícias.</p><div class="bar"><button data-a="semex">Apagar exemplos</button></div>':''}<div class="rows">${R.map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="row"><span><b>${esc(x.d.split('-').reverse().join('/'))}, ${nf(x.km)} km na ${x.cy=='c'?'cidade':'estrada'}</b>${x.ex?' <small>(exemplo)</small>':''}<br><small>Bateria ${nf(x.s0)}% a ${nf(x.s1)}%, ${nf(x.lit,1)} L, ${nf(x.et)}% etanol. Gastou ${nf(Math.abs(p(ler(x).razao)))}% ${ler(x).razao>=1?'a mais':'a menos'} que a ficha.</small></span><button data-a="edita" data-i="${i}">Editar</button><button data-a="apaga" data-i="${i}">Apagar</button></div>`).join('')}</div>`;
+  }
+  if($('hc'))$('hc').innerHTML=carro();
+  save();
+}
+const ABAS={viagem:'Viagem',cidade:'Cidade',carro:'No carro',leituras:'Leituras',ajustes:'Ajustes'};
+function render(){
+  $('nav').innerHTML=Object.entries(ABAS).map(([k,n])=>`<button data-aba="${k}" ${S.aba==k?'aria-current="page"':''}>${n}</button>`).join('');
+  app.innerHTML=T[S.aba]();calc();
+}
+function vai(a){if(!ABAS[a])return;S.aba=a;if(a=='viagem'||a=='cidade')S.modo=a;edit=-1;render();scrollTo(0,0)}
+let tt;function toast(m,desfaz){const t=$('toast');t.textContent=m;if(desfaz){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{desfaz();t.hidden=true;render()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+const num=s=>{s=String(s).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return s===''?NaN:+s};
+function importa(txt){
+  let ok=0,ruim=0;const antes=[...R];
+  for(const ln of txt.split(/\r?\n/)){if(!ln.trim())continue;const c=ln.split(/[;\t]/).map(s=>s.trim());
+    const m=c[0]?.match(/^(\d\d)\/(\d\d)\/(\d{4})$/),x=limpa({d:m?`${m[3]}-${m[2]}-${m[1]}`:c[0],km:num(c[1]),cy:/^c/i.test(c[2])?'c':'r',s0:num(c[3]),s1:num(c[4]),lit:num(c[5]),et:num(c[6]||'0')});
+    if(x){R.push(x);ok++}else ruim++}
+  render();toast(`${ok} leitura(s) importada(s)${ruim?`, ${ruim} linha(s) ignorada(s)`:''}.`,ok?()=>R=antes:null);
+}
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.k,n=e.target.dataset.n;
+  if(n){const v=num(e.target.value);if(v>=0){S[n]=v;save()}return}
+  if(!k)return;
+  if(e.target.type=='range'){S[k]=+e.target.value;const o=$('o-'+k);o.textContent=nf(S[k],+o.dataset.c)+o.dataset.u;calc();return}
+  S[k]=k=='bloq'?+e.target.value:e.target.value;
+  if(k=='ter'&&!TER[S.ter][2].includes(S.tra))S.tra=TER[S.ter][2][0];
+  if(S.tra=='2H')S.bloq=0;
+  if(['ter','tra','pot'].includes(k)){const id=e.target.id,y=scrollY;render();scrollTo(0,y);$(id)?.focus({preventScroll:true})}else calc();
+});
+document.addEventListener('toggle',e=>{if(e.target.id?.startsWith('d-'))aberto[e.target.id.slice(2)]=e.target.open},true);
+document.addEventListener('change',async e=>{if(e.target.id=='arq'&&e.target.files[0])importa(await e.target.files[0].text())});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const g=i=>$('r-'+i).value,x=limpa({d:g('d'),km:num(g('km')),cy:g('cy'),s0:num(g('s0')),s1:num(g('s1')),lit:num(g('lit')),et:num(g('et'))}),er=$('fe');
+  const m=!x?'Confira os campos: km maior que zero e porcentagens de 0 a 100.':x.s1>=x.s0&&x.lit==0?'Sem queda de bateria nem combustível gasto, não há consumo para aprender.':'';
+  if(m){er.textContent=m;er.hidden=false;return}
+  if(edit>=0)R[edit]=x;else R.push(x);edit=-1;render();toast('Leitura salva. Os cálculos já foram ajustados.');
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;if(b.dataset.aba){vai(b.dataset.aba);try{history.replaceState(null,'','#'+b.dataset.aba)}catch{}return}
+  const i=+b.dataset.i;
+  switch(b.dataset.a){
+    case'usa':{const {pot,et,res,reg,cond}=lista[i];Object.assign(S,{pot,et,res,reg,cond});render();toast('Combinação aplicada.');break}
+    case'pot':S.pot=b.dataset.v;calc();break;
+    case'mais':{const k=b.dataset.k;S[k]=Math.max(0,Math.min(k=='soc'?100:70,S[k]+ +b.dataset.v));calc();break}
+    case'cheia':try{await(document.fullscreenElement?document.exitFullscreen():$('car').requestFullscreen())}catch{toast('Este navegador não libera tela cheia aqui.')}break;
+    case'edita':edit=i;render();scrollTo(0,0);break;
+    case'cancela':edit=-1;render();break;
+    case'apaga':{const a=[...R];R.splice(i,1);edit=-1;render();toast('Leitura apagada.',()=>R=a);break}
+    case'semex':{const a=[...R];R=R.filter(x=>!x.ex);edit=-1;render();toast('Exemplos apagados.',()=>R=a);break}
+    case'importa':importa($('csv').value);break;
+    case'copia':{const t=JSON.stringify({S,R});try{await navigator.clipboard.writeText(t);toast('Dados copiados.')}catch{$('bk').value=t;$('bk').select();toast('Copie o código que apareceu no campo.')}break}
+    case'restaura':{const a={S,R};try{const o=JSON.parse($('bk').value);if(!o.S||!Array.isArray(o.R))throw 0;load(o);S.aba='ajustes';render();toast('Dados restaurados.',()=>{S=a.S;R=a.R})}catch{toast('Código inválido. Nada foi alterado.')}break}
+    case'zera':{const a=S;S={...DEF,aba:'ajustes'};render();toast('Ajustes no padrão. As leituras foram mantidas.',()=>S=a);break}
+  }
+});
+addEventListener('hashchange',()=>vai(location.hash.slice(1)));
+const start=d=>{try{load(JSON.parse(localStorage.getItem('tank300')))}catch{}load(d);const h=location.hash.slice(1);if(ABAS[h])S.aba=h;if(S.aba=='viagem'||S.aba=='cidade')S.modo=S.aba;render()};
+window.claude?.hot?.snapshot(()=>({S,R}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
