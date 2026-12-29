@@ -45,7 +45,7 @@ function urbPorTempo(dist, min) { if (!(dist && min)) return null; const v = 95,
 
 /* ---- geometria ---- */
 const metros = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(x))); };
-/* segs: [{km, u, t, v}] em ordem; alt: [{d (km), z}] → perfil de NP passos + totais. Descarta ondulação menor que 10 m (ruído do mapa). */
+/* segs: [{km, u, t, v}] em ordem; alt: [{d (km), z}] → perfil de NP passos + totais. Descarta ondulação menor que 15 m (ruído do mapa). */
 function montaPerfil(segs, alt) {
   const total = segs.reduce((a, s) => a + s.km, 0), dx = total / NP, z0 = () => new Array(NP).fill(0), P = { u: z0(), t: z0(), v: z0(), up: z0(), dn: z0(), z: [] }, pv = z0();
   if (!(total > 0)) return null;
@@ -53,7 +53,7 @@ function montaPerfil(segs, alt) {
   let d = 0; for (const s of segs) { espalha(d, d + s.km, (k, o) => { P.u[k] += o * s.u; P.t[k] += o * s.t * (1 - s.u); if (!s.u) { P.v[k] += o * s.v; pv[k] += o; } }); d += s.km; }
   let km = { u: 0, t: 0 };
   for (let k = 0; k < NP; k++) { km.u += P.u[k]; km.t += P.t[k]; const est = Math.max(dx - P.u[k], 1e-9); P.t[k] = Math.min(1, P.t[k] / est); P.u[k] = Math.min(1, P.u[k] / dx); P.v[k] = pv[k] ? Math.max(10, Math.min(140, Math.round(P.v[k] / pv[k]))) : 60; }
-  const pv2 = []; for (const a of alt) if (!pv2.length || Math.abs(a.z - pv2.at(-1).z) >= 10) pv2.push(a); if (alt.length && pv2.at(-1) !== alt.at(-1)) pv2.push({ d: alt.at(-1).d, z: pv2.at(-1).z });
+  const pv2 = []; for (const a of alt) if (!pv2.length || Math.abs(a.z - pv2.at(-1).z) >= 15) pv2.push(a); if (alt.length && pv2.at(-1) !== alt.at(-1)) pv2.push({ d: alt.at(-1).d, z: pv2.at(-1).z });
   for (let i = 1; i < pv2.length; i++) { const a = pv2[i - 1], b = pv2[i], L = b.d - a.d, dz = b.z - a.z; if (L > 0 && dz) espalha(a.d, b.d, (k, o) => { P[dz > 0 ? 'up' : 'dn'][k] += Math.abs(dz) * o / L; }); }
   for (let k = 0, i = 0; k <= NP; k++) { const x = k * dx; while (i < alt.length - 1 && alt[i + 1].d < x) i++; const a = alt[i], b = alt[i + 1] || a; P.z.push(a ? Math.round(a.z + (b.d > a.d ? (b.z - a.z) * Math.min(1, (x - a.d) / (b.d - a.d)) : 0)) : 0); }
   for (const k of ['u', 't', 'up', 'dn']) P[k] = P[k].map(x => Math.round(x * 1000) / 1000);
