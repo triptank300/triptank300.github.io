@@ -1,8 +1,8 @@
-"""Gera dist/app (versão instalável, offline) e dist/artefato (página no Claude) a partir de src/."""
-import hashlib, json, shutil, zipfile
+"""Gera docs/ (app instalável, servido pelo GitHub Pages) e dist/artefato (página no Claude) a partir de src/."""
+import hashlib, json, shutil
 from pathlib import Path
 from PIL import Image, ImageDraw
-R = Path(__file__).parent; S = R / 'src'; D = R / 'dist'
+R = Path(__file__).resolve().parent.parent; S = R / 'src'; SAIDA = {'app': R / 'docs', 'artefato': R / 'dist/artefato'}
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
        "connect-src 'self' https://photon.komoot.io https://valhalla1.openstreetmap.de; base-uri 'none'; form-action 'none'; "
        "trusted-types tank; require-trusted-types-for 'script'")
@@ -26,25 +26,21 @@ def icone(px, borda=0):
     return im.resize((px, px), Image.LANCZOS)
 
 def main():
-    if D.exists(): shutil.rmtree(D)
+    for o in SAIDA.values(): shutil.rmtree(o, ignore_errors=True)
     html = (S / 'index.html').read_text('utf8'); arqs = ['css/app.css'] + [f'js/{n}.js' for n in ('base', 'cofre', 'motor', 'rota', 'telas', 'app')]
-    for alvo in ('app', 'artefato'):
-        o = D / alvo
+    for alvo, o in SAIDA.items():
         for a in arqs: (o / a).parent.mkdir(parents=True, exist_ok=True); shutil.copy(S / a, o / a)
         app = alvo == 'app'
         (o / 'js/config.js').write_text("'use strict';\nconst CONFIG = { app: %s };\n" % str(app).lower(), 'utf8', newline='\n')
         t = html.replace('<!--CSP-->', f'<meta http-equiv="Content-Security-Policy" content="{CSP}">' if app else '').replace('<!--APP-->', APP if app else '')
         if not app: t = t.replace(',viewport-fit=cover', '')
         (o / 'index.html').write_text(t, 'utf8', newline='\n')
-    o = D / 'app'; (o / 'icones').mkdir()
+    o = SAIDA['app']; (o / 'icones').mkdir(); (o / '.nojekyll').touch()
     for nome, px, b in (('180', 180, 0), ('192', 192, 0), ('512', 512, 0), ('mask', 512, .18)): icone(px, b).save(o / 'icones' / f'{nome}.png', optimize=True)
-    for a in ('manifest.webmanifest', '_headers'): shutil.copy(S / 'pwa' / a, o / a)
-    todos = sorted(p.relative_to(o).as_posix() for p in o.rglob('*') if p.is_file() and p.name not in ('_headers', 'index.html'))
+    shutil.copy(S / 'pwa/manifest.webmanifest', o / 'manifest.webmanifest')
+    todos = sorted(p.relative_to(o).as_posix() for p in o.rglob('*') if p.is_file() and p.name not in ('.nojekyll', 'index.html'))
     sw = (S / 'pwa/sw.js').read_text('utf8'); m = hashlib.sha256(sw.encode())
     for a in todos + ['index.html']: m.update((o / a).read_bytes())
     (o / 'sw.js').write_text(sw.replace('__HASH__', m.hexdigest()[:12]).replace('__ARQ__', json.dumps(['./'] + todos)), 'utf8', newline='\n')
-    with zipfile.ZipFile(D / 'autonomia-tank-300.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(o.rglob('*')):
-            if p.is_file(): z.write(p, p.relative_to(o))
     print('ok', m.hexdigest()[:12], sum(p.stat().st_size for p in o.rglob('*') if p.is_file()) // 1024, 'KB')
 main()
