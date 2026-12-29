@@ -1,5 +1,7 @@
 'use strict';
 /* Casca: ações, cofre, bloqueio, arquivos e instalação. */
+// GitHub Pages não envia frame-ancestors: dentro de outro site o app não abre (evita cliques enganosos).
+if (CONFIG.app && top !== self) { document.body.replaceChildren('Abra o Autonomia Tank 300 direto no navegador.'); throw new Error('aberto dentro de outro site'); }
 var instala = null; // evento de instalação do navegador
 let ultUso = Date.now(), tToast = 0, luz = null, antiga = null;
 const MSG = { segredo: 'Não abriu. Confira as letras, os espaços e o teclado.', corrompido: 'Os dados não puderam ser lidos. Nada foi alterado. Restaure um backup.', formato: 'Isto não é um backup do Autonomia Tank 300.', existe: 'Já existe um cofre neste aparelho. Recarregue a página.', espaco: 'O aparelho não deixou gravar. Libere espaço ou saia da navegação privada.', sumiu: 'O cofre foi trocado ou apagado em outra janela. Recarregue a página.' };
